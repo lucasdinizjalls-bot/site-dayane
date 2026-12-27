@@ -13,7 +13,6 @@ import maquiagem11 from "./fotos/maquiagem-11.jpg";
 import maquiagem12 from "./fotos/maquiagem-12.jpg";
 import maquiagem2 from "./fotos/maquiagem-2.jpg";
 import maquiagem3 from "./fotos/maquiagem-3.jpg";
-import maquiagem5 from "./fotos/maquiagem-5.jpg";
 import maquiagem6 from "./fotos/maquiagem-6.jpg";
 import maquiagem7 from "./fotos/maquiagem-7.jpg";
 import maquiagem8 from "./fotos/maquiagem-8.jpg";
@@ -103,7 +102,6 @@ export function Pagina() {
         { src: maquiagem1, alt: "Maquiagem glam com delineado gráfico" },
         { src: maquiagem3, alt: "Maquiagem clean com pele iluminada" },
         { src: maquiagem9, alt: "Maquiagem com olho escuro e batom rosa" },
-        { src: maquiagem5, alt: "Maquiagem com cabelo ondulado e batom nude" },
         { src: maquiagem12, alt: "Maquiagem com pele glow e delineado, ao lado de flores rosa" },
         { src: maquiagem2, alt: "Maquiagem editorial com olhar marcado" },
         { src: maquiagem6, alt: "Maquiagem glow com look rosa e laranja" },
