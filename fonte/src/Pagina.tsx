@@ -1,8 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
-import cabelo1 from "./fotos/cabelo-1.jpg";
-import cabelo2 from "./fotos/cabelo-2.jpg";
-import cabelo3 from "./fotos/cabelo-3.jpg";
 import capa from "./fotos/capa.jpg";
 import cursoProf from "./fotos/curso-prof.jpg";
 import cursoVip from "./fotos/curso-vip.jpg";
@@ -121,11 +118,8 @@ export function Pagina() {
         { src: penteado3, alt: "Cabelo loiro longo com ondas marcadas" },
         { src: penteado6, alt: "Coque alto cacheado com fios soltos" },
         { src: penteado1, alt: "Semipreso com torção e ondas nas pontas" },
-        { src: cabelo1, alt: "Penteado semipreso com cachos definidos" },
         { src: penteado5, alt: "Rabo de cavalo baixo com volume e ondas" },
         { src: penteado2, alt: "Semipreso com trança lateral" },
-        { src: cabelo2, alt: "Penteado com tranças e ondas" },
-        { src: cabelo3, alt: "Cabelo longo com ondas marcadas" },
       ],
     },
     workshop: {
