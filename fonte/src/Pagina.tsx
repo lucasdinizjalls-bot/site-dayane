@@ -51,6 +51,7 @@ type Estado = {
   ampliada: Foto | null;
   i: number;
   quiz: boolean;
+  tipoQuiz: "noiva" | "geral";
   passo: number;
   r: Record<string, string>;
   erro: string;
@@ -62,6 +63,7 @@ export function Pagina() {
     ampliada: null,
     i: 0,
     quiz: false,
+    tipoQuiz: "geral",
     passo: 0,
     r: {},
     erro: "",
@@ -159,7 +161,7 @@ export function Pagina() {
     },
   ];
   // Questionário da noiva: para mudar, edite as perguntas desta lista.
-  const perguntas: Pergunta[] = [
+  const perguntasNoiva: Pergunta[] = [
     { id: "nome", nome: "Nome", tipo: "texto", titulo: "Qual é o seu nome?", dica: "Seu nome" },
     {
       id: "data",
@@ -240,6 +242,54 @@ export function Pagina() {
     },
   ];
   const { passo, r } = state;
+  const ehNoiva = state.tipoQuiz === "noiva";
+  // Questionário de orçamento (maquiagem e penteado): para mudar, edite as perguntas desta lista.
+  const perguntasGeral: Pergunta[] = [
+    {
+      id: "g-servico",
+      nome: "Serviço",
+      tipo: "opcao",
+      titulo: "Qual serviço você gostaria?",
+      opcoes: ["Maquiagem e penteado", "Só maquiagem", "Só penteado"],
+    },
+    {
+      id: "g-data",
+      nome: "Data",
+      tipo: "data",
+      titulo: "Qual seria a data?",
+      pular: "Ainda não tenho data",
+      pulado: "Ainda não definida",
+    },
+    {
+      id: "g-pronta",
+      nome: "Horário para estar pronta",
+      tipo: "hora",
+      titulo: "Que horas você pretende estar pronta?",
+      pular: "Ainda não sei",
+      pulado: "Ainda não sei",
+    },
+    {
+      id: "g-onde",
+      nome: "Local",
+      tipo: "opcao",
+      titulo: "Você prefere no meu estúdio ou a domicílio?",
+      explica: "Meu estúdio fica na Av. das Américas, 1155, Barra da Tijuca.",
+      opcoes: ["No estúdio", "A domicílio"],
+    },
+    // Só aparece para quem escolhe a domicílio.
+    ...(r["g-onde"] === "A domicílio"
+      ? [
+          {
+            id: "g-endereco",
+            nome: "Endereço",
+            tipo: "texto" as const,
+            titulo: "Qual é o endereço?",
+            dica: "Rua, número e bairro",
+          },
+        ]
+      : []),
+  ];
+  const perguntas = ehNoiva ? perguntasNoiva : perguntasGeral;
   const q = perguntas[passo];
   const resp = (q && r[q!.id]) || "";
   const d = new Date();
@@ -259,10 +309,20 @@ export function Pagina() {
     "Oi, Dayane! Sou " +
     mostra("nome") +
     ", vim pelo seu site e quero agendar minha call para orçamento de noiva.\n\n" +
-    perguntas
+    perguntasNoiva
       .slice(1)
       .map((x) => x.nome + ": " + mostra(x.id))
       .join("\n");
+  const textoGeral =
+    "Oi, Dayane! Vim pelo seu site e quero fazer um orçamento.\n\n" +
+    perguntasGeral.map((x) => x.nome + ": " + mostra(x.id)).join("\n");
+  const abrir = (tipoQuiz: Estado["tipoQuiz"]) => () =>
+    setState((s) => ({
+      quiz: true,
+      tipoQuiz,
+      passo: s.tipoQuiz === tipoQuiz ? s.passo : 0,
+      erro: "",
+    }));
   const noivas: Record<number, Foto> = {
     1: { src: noiva1, alt: "Dayane ajustando o colar de uma noiva já vestida, ao lado da janela" },
     2: { src: noiva2, alt: "Dayane finalizando a maquiagem de uma noiva sorrindo" },
@@ -274,9 +334,6 @@ export function Pagina() {
   const n = depoimentos.length;
   const g = state.galeria ? galerias[state.galeria] : undefined;
   const v = {
-    wa: whatsappLink(
-      "Oi, Dayane! Vim pelo seu site e quero consultar disponibilidade para maquiagem ou penteado. Pode me passar as informações?",
-    ),
     waCurso: whatsappLink(
       "Oi, Dayane! Vim pelo seu site e quero saber mais sobre o curso profissionalizante.",
     ),
@@ -329,10 +386,15 @@ export function Pagina() {
     },
     pularPergunta: () => responder(q?.pulado ?? ""),
     voltarQuiz: () => setState((s) => ({ passo: Math.max(0, s.passo - 1), erro: "" })),
-    abrirQuiz: () => setState({ quiz: true, erro: "" }),
+    abrirQuiz: abrir("noiva"),
+    abrirOrcamento: abrir("geral"),
     fecharQuiz: () => setState({ quiz: false }),
     resumo: perguntas.map((x) => ({ nome: x.nome, valor: mostra(x.id) })),
-    waNoiva: whatsappLink(textoNoiva),
+    waQuiz: whatsappLink(ehNoiva ? textoNoiva : textoGeral),
+    rotuloQuiz: ehNoiva ? "Agendar call para orçamento de noiva" : "Fazer orçamento",
+    avisoFinal: ehNoiva
+      ? "Suas respostas já vão prontas no WhatsApp. A gente combina o horário da call por lá."
+      : "Suas respostas já vão prontas no WhatsApp. Eu te passo o orçamento por lá.",
     abrirNoiva1: () => setState({ ampliada: noivas[1] }),
     abrirNoiva2: () => setState({ ampliada: noivas[2] }),
     abrirNoiva3: () => setState({ ampliada: noivas[3] }),
@@ -464,12 +526,14 @@ export function Pagina() {
                 marginTop: "8px",
               }}
             >
-              <a
+              <button
                 className="b cheio"
-                href={v.wa}
-                target="_blank"
-                rel="noopener"
+                type="button"
+                onClick={v.abrirOrcamento}
                 style={{
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  border: "0",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -485,11 +549,10 @@ export function Pagina() {
                   letterSpacing: "0.18em",
                   lineHeight: "1.5",
                   textTransform: "uppercase",
-                  textDecoration: "none",
                 }}
               >
                 Consultar horários
-              </a>
+              </button>
               <a
                 href="https://instagram.com/dayanemaquiagem"
                 target="_blank"
@@ -1582,12 +1645,14 @@ export function Pagina() {
                 </span>
               </button>
             </div>
-            <a
+            <button
               className="b cheio"
-              href={v.wa}
-              target="_blank"
-              rel="noopener"
+              type="button"
+              onClick={v.abrirOrcamento}
               style={{
+                cursor: "pointer",
+                fontFamily: "inherit",
+                border: "0",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -1602,11 +1667,10 @@ export function Pagina() {
                 letterSpacing: "0.18em",
                 lineHeight: "1.5",
                 textTransform: "uppercase",
-                textDecoration: "none",
               }}
             >
               Quero ver disponibilidade para minha produção
-            </a>
+            </button>
           </div>
         </section>
         <section
@@ -1722,12 +1786,14 @@ export function Pagina() {
                 }
                 <em style={{ color: "#F2DFC6", whiteSpace: "nowrap" }}>“essa sou eu.”</em>
               </p>
-              <a
+              <button
                 className="b vazado"
-                href={v.wa}
-                target="_blank"
-                rel="noopener"
+                type="button"
+                onClick={v.abrirOrcamento}
                 style={{
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  backgroundColor: "transparent",
                   display: "inline-flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -1744,11 +1810,10 @@ export function Pagina() {
                   letterSpacing: "0.18em",
                   lineHeight: "1.5",
                   textTransform: "uppercase",
-                  textDecoration: "none",
                 }}
               >
                 Quero falar com a Dayane
-              </a>
+              </button>
             </div>
           </div>
         </section>
@@ -2039,7 +2104,7 @@ export function Pagina() {
                     lineHeight: "1.2",
                   }}
                 >
-                  Você me chama no WhatsApp
+                  Você responde algumas perguntas
                 </span>
               </li>
               <li style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
@@ -2137,12 +2202,14 @@ export function Pagina() {
                 já vai acontecer.
               </span>
             </h2>
-            <a
+            <button
               className="b cheio"
-              href={v.wa}
-              target="_blank"
-              rel="noopener"
+              type="button"
+              onClick={v.abrirOrcamento}
               style={{
+                cursor: "pointer",
+                fontFamily: "inherit",
+                border: "0",
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -2157,11 +2224,10 @@ export function Pagina() {
                 letterSpacing: "0.18em",
                 lineHeight: "1.5",
                 textTransform: "uppercase",
-                textDecoration: "none",
               }}
             >
-              Falar com a Dayane no WhatsApp
-            </a>
+              Quero fazer meu orçamento
+            </button>
           </div>
         </section>
       </main>
@@ -2217,12 +2283,14 @@ export function Pagina() {
             <div
               style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px 28px" }}
             >
-              <a
+              <button
                 className="b cheio"
-                href={v.wa}
-                target="_blank"
-                rel="noopener"
+                type="button"
+                onClick={v.abrirOrcamento}
                 style={{
+                  cursor: "pointer",
+                  fontFamily: "inherit",
+                  border: "0",
                   display: "inline-flex",
                   alignItems: "center",
                   minHeight: "48px",
@@ -2232,11 +2300,10 @@ export function Pagina() {
                   color: "#2B0510",
                   fontSize: "15px",
                   fontWeight: "500",
-                  textDecoration: "none",
                 }}
               >
-                WhatsApp
-              </a>
+                Fazer orçamento
+              </button>
               <a
                 href="https://instagram.com/dayanemaquiagem"
                 target="_blank"
@@ -2378,7 +2445,7 @@ export function Pagina() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Agendar call para orçamento de noiva"
+            aria-label={v.rotuloQuiz}
             style={{
               position: "fixed",
               inset: "0",
@@ -2727,10 +2794,7 @@ export function Pagina() {
                         </div>
                       ))}
                     </dl>
-                    <p style={{ margin: "0", color: "#F3D9DA" }}>
-                      Suas respostas já vão prontas no WhatsApp. A gente combina o horário da call
-                      por lá.
-                    </p>
+                    <p style={{ margin: "0", color: "#F3D9DA" }}>{v.avisoFinal}</p>
                     <div
                       style={{
                         display: "flex",
@@ -2741,7 +2805,7 @@ export function Pagina() {
                     >
                       <a
                         className="b cheio"
-                        href={v.waNoiva}
+                        href={v.waQuiz}
                         target="_blank"
                         rel="noopener"
                         style={{
